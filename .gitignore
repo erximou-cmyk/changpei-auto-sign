@@ -10,3 +10,7 @@ session_storage.json
 
 # Debug files
 screenshots/
+
+# Backup and temporary test files
+*.bak
+test_notify.py

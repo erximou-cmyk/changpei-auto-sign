@@ -16,6 +16,7 @@ LOG_DIR = BASE_DIR / "logs"
 
 URL = "https://www.gongzicp.com/user/sign"
 BEIJING_TZ = timezone(timedelta(hours=8))
+LOG_RETENTION_DAYS = 30
 
 LOG_DIR.mkdir(exist_ok=True)
 
@@ -36,6 +37,53 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger(__name__)
+
+
+# ==================== 日志自动清理 ====================
+
+def cleanup_logs():
+    cutoff = (
+        datetime.now(BEIJING_TZ).date()
+        - timedelta(days=LOG_RETENTION_DAYS - 1)
+    )
+
+    for log_file in LOG_DIR.glob("browser-*.log"):
+        try:
+            log_date = datetime.strptime(
+                log_file.stem.removeprefix("browser-"),
+                "%Y-%m-%d",
+            ).date()
+
+            if log_date < cutoff:
+                log_file.unlink()
+                logger.info(
+                    "已清理过期日志：%s",
+                    log_file.name,
+                )
+
+        except Exception as exc:
+            logger.warning(
+                "日志清理失败：%s",
+                exc,
+            )
+
+
+# ==================== 安全通知 ====================
+
+def safe_notify(success, data):
+    try:
+        from notifier import notify_success, notify_failure
+
+        if success:
+            notify_success(data)
+        else:
+            notify_failure(data)
+
+    except Exception as exc:
+        logger.warning(
+            "通知模块运行失败：%s",
+            exc,
+        )
 
 
 # ==================== 接口响应判断 ====================
@@ -105,6 +153,8 @@ def main():
 
     logger.info("=" * 45)
     logger.info("长佩文学浏览器自动签到程序启动")
+
+    cleanup_logs()
 
     try:
         with sync_playwright() as p:
@@ -223,6 +273,9 @@ def main():
 
                 print_sign_data(verify_data)
 
+                # 发送签到成功通知
+                safe_notify(True, verify_data)
+
                 return 0
 
             finally:
@@ -234,9 +287,16 @@ def main():
             type(exc).__name__,
             str(exc),
         )
+
         logger.error(
             "请检查登录状态、网络连接及签到页面"
         )
+
+        # 发送签到失败通知
+        if not args.check_only:
+            safe_notify(False, exc)
+
+        # 返回失败状态，触发 Windows 自动重试
         return 1
 
     finally:
