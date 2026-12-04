@@ -3,3 +3,10 @@
 logs/
 __pycache__/
 *.pyc
+# Playwright browser session
+browser_profile/
+storage_state.json
+session_storage.json
+
+# Debug files
+screenshots/

@@ -92,11 +92,11 @@ def print_sign_data(data):
 
 def sign():
     response = session.post(
-        SIGN_URL,
-        timeout=20,
-        allow_redirects=False
-    )
-
+    SIGN_URL,
+    json={},
+    timeout=20,
+    allow_redirects=False
+)
     if response.status_code != 200:
         raise RuntimeError(
             f"签到接口 HTTP 状态码：{response.status_code}"
