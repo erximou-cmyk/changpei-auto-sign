@@ -8,7 +8,7 @@
 <img src="https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white" />
 <img src="https://img.shields.io/badge/Playwright-Browser-45ba63?style=flat-square&logo=playwright" />
 <img src="https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows" />
-<img src="https://img.shields.io/badge/Version-v1.0.0-a18cd1?style=flat-square" />
+<img src="https://img.shields.io/badge/Version-v1.1.0-a18cd1?style=flat-square" />
 <img src="https://img.shields.io/badge/Status-Working-e8b8d8?style=flat-square" />
 
 <p><i>妈妈再也不会担心我的补签卡不够用啦~</i></p>
@@ -16,7 +16,8 @@
 <p>每天凌晨自动签到，把快乐留给看文的时间 ♡</p>
 
 [项目介绍](#-项目介绍--about) ·
-[快速开始](#-快速开始--quick-start) ·
+[一键安装](#-一键安装--easy-setup) ·
+[手动安装](#-快速开始--quick-start) ·
 [自动签到配置](#-定时任务--automation) ·
 [常见问题](#-常见问题--faq)
 
@@ -53,6 +54,8 @@
 | 📝 日志记录 | 按日期保存本地运行日志 |
 | 🧹 日志清理 | 自动清理超过保留期限的浏览器日志 |
 | 🔒 隐私保护 | 登录会话及个人凭证仅保存在本地 |
+| 📦 一键安装 | 双击 setup.bat 即可进入自动部署流程 |
+| 🌍 时区转换 | 根据安装时的本地时区推荐签到时间 |
 
 ## 💻 技术栈 · Tech Stack
 
@@ -70,6 +73,8 @@
 
 ```text
 changpei-auto-sign/
+├── setup.bat           # 双击安装入口
+├── setup.ps1           # 一键安装与部署脚本
 ├── browser_sign.py     # 浏览器自动签到主程序
 ├── login.py            # 首次登录及登录状态恢复
 ├── notifier.py         # Windows 桌面通知模块
@@ -77,6 +82,7 @@ changpei-auto-sign/
 ├── requirements.txt    # Python 依赖
 ├── .env.example        # 旧版环境变量配置示例
 ├── .gitignore          # Git 忽略规则
+├── LICENSE             # MIT 开源许可证
 ├── README.md           # 项目使用说明
 │
 ├── browser_profile/    # 本地浏览器登录会话
@@ -87,6 +93,82 @@ changpei-auto-sign/
 
 其中 `browser_profile/`、`logs/`、`.venv/` 和 `.env`
 均为本地文件，不应上传至 GitHub。
+
+## 🌷 一键安装 · Easy Setup
+
+> 从 v1.1.0 开始，支持双击安装与自动部署！
+
+不熟悉命令行？没关系！
+
+现在只需要双击安装脚本，按照提示完成登录，
+就可以轻松配置每日自动签到啦~
+
+### 📦 安装前准备
+
+请确保电脑已安装：
+
+- Windows 10 / 11
+- [Python](https://www.python.org/downloads/)（推荐 3.13）
+- [Microsoft Edge](https://www.microsoft.com/edge)
+
+安装 Python 时，请勾选 Add Python to PATH。
+
+### 🚀 安装步骤
+
+1. 前往 [Releases](https://github.com/erximou-cmyk/changpei-auto-sign/releases/latest) 下载最新版本源码。
+2. 将压缩包解压到固定目录。
+3. 确认脚本内容可信后，双击 `setup.bat`。
+4. 按照提示在 Edge 浏览器中登录长佩文学。
+5. 登录完成后，返回安装窗口按 Enter。
+6. 设置每日签到时间，直接回车使用推荐时间。
+7. 等待安装完成。
+
+### ✨ 安装脚本会自动完成什么？
+
+| 步骤 | 安装内容 |
+| --- | --- |
+| 01 | 检查 Python、Edge 及项目文件 |
+| 02 | 创建或复用 Python 虚拟环境 |
+| 03 | 安装项目所需依赖 |
+| 04 | 引导登录或复用已有登录会话 |
+| 05 | 验证账号登录及签到状态 |
+| 06 | 配置 Windows 每日自动签到任务 |
+| 07 | 显示安装结果及下次运行时间 |
+
+### ⚙️ 默认自动签到配置
+
+- 推荐签到时间：北京时间 00:01
+- 自动转换为安装时的电脑本地时间
+- 支持自定义每日签到时间
+- 签到失败后每隔 5 分钟重试，最多 3 次
+- 支持 Windows 睡眠唤醒配置
+- 错过任务后补执行
+- 自动清理过期浏览器日志
+- 签到成功与失败桌面通知
+
+> [!TIP]
+> 已经安装过旧版本的用户也可以运行安装脚本。
+> 脚本支持复用已有虚拟环境及登录会话，
+> 并在覆盖已有定时任务之前征求用户确认。
+
+> [!IMPORTANT]
+> 请不要在安装完成后随意移动或删除项目目录，
+> 否则 Windows 定时任务可能无法找到程序。
+> 如果需要更换目录，请重新运行安装脚本。
+> 采用夏令时的地区可能需要重新调整签到时间。
+
+> [!NOTE]
+> 如果定时任务注册时提示权限不足，
+> 可以尝试以管理员身份运行安装脚本，
+> 但请保持使用同一个 Windows 用户。
+> 电脑完全关机或用户注销后，任务可能无法运行。
+
+安装完成后，就可以安心看文啦 ♡
+
+如果你希望手动配置项目，
+也可以继续阅读下方的快速开始教程。
+
+---
 
 ## 🚀 快速开始 · Quick Start
 
@@ -498,7 +580,7 @@ git pull
 
 ## 🗺️ 开发进度 · Roadmap
 
-### 已实现
+### 已实现 · Completed
 
 - [x] 长佩文学签到状态查询
 - [x] Playwright 浏览器自动签到
@@ -515,15 +597,34 @@ git pull
 - [x] 通知异常隔离
 - [x] 日志自动清理
 - [x] 本地登录会话隐私保护
+- [x] GitHub 项目公开
+- [x] 一键安装与部署脚本
+- [x] BAT 双击安装入口
+- [x] 自动环境检测与依赖安装
+- [x] 已有登录会话复用
+- [x] 自动登录状态验证
+- [x] 北京时间与本地时间转换
+- [x] 自定义每日签到时间
+- [x] 已有定时任务保护
+- [x] Windows PowerShell 5.1 中文编码兼容
 
-### 后续计划
+### 待验证 · Testing
 
+- [ ] 全新电脑完整安装测试
 - [ ] 实际睡眠唤醒测试
 - [ ] 实际失败自动重试测试
 - [ ] 定时任务触发桌面通知测试
 - [ ] 长期登录稳定性测试
-- [ ] 一键安装与部署脚本
-- [ ] 图形化配置界面
+
+### 后续计划 · Coming Soon
+
+- [ ] 紫粉色主题桌面客户端
+- [ ] 可视化签到日历
+- [ ] 连续签到数据展示
+- [ ] 图形化定时任务管理
+- [ ] 一键签到与重新登录
+- [ ] 可视化日志查看
+- [ ] 系统托盘后台运行
 - [ ] 更多操作系统支持
 
 ## 🔒 隐私与安全 · Privacy
