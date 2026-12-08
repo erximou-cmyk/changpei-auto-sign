@@ -1,6 +1,6 @@
 import sys
 
-from PySide6.QtCore import Qt, QSettings, QTimer
+from PySide6.QtCore import Qt, QSettings, QTimer, QLockFile
 from PySide6.QtWidgets import (
     QApplication,
     QLabel,
@@ -11,11 +11,16 @@ from PySide6.QtWidgets import (
     QStyle,
     QWidget,
     QFrame,
+    QMessageBox,
 )
 
 from gui import MainWindow, STYLE
 from themes import THEMES, recolor
 from app_icon import create_icon
+from task_settings import TaskSettingsDialog
+from task_manager import get_task_status
+from task_worker import TaskWorker
+from startup_manager import is_startup_enabled, set_startup_enabled
 
 
 class DesktopWidget(MainWindow):
@@ -62,6 +67,12 @@ class DesktopWidget(MainWindow):
             self.refresh_status
         )
         self.refresh_timer.start(30 * 60 * 1000)
+
+        self.task_status_worker = None
+        self.task_status_timer = QTimer(self)
+        self.task_status_timer.timeout.connect(self.refresh_task_status)
+        self.task_status_timer.start(60 * 1000)
+        QTimer.singleShot(500, self.refresh_task_status)
 
     def prepare_widget(self):
         layout = self.centralWidget().layout()
@@ -130,6 +141,13 @@ class DesktopWidget(MainWindow):
 
         layout.insertLayout(0, header)
 
+        self.task_status_label = QLabel("自动签到状态：正在读取……")
+        self.task_status_label.setObjectName("taskStatus")
+        self.task_status_label.setStyleSheet(
+            "font-size: 10px; padding: 4px 7px; border-radius: 7px;"
+        )
+        layout.insertWidget(1, self.task_status_label)
+
     def drag_start(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             self.drag_position = (
@@ -189,6 +207,13 @@ class DesktopWidget(MainWindow):
             "color: #8964B0;"
         )
 
+        if mini:
+    	    self.status_label.setFixedHeight(20)
+    	    self.status_label.setContentsMargins(0, 0, 0, 0)
+        else:
+    	    self.status_label.setMinimumHeight(0)
+    	    self.status_label.setMaximumHeight(16777215)
+
         for i, button in enumerate(self.action_buttons):
             button.setVisible(full or i == 0)
 
@@ -202,17 +227,17 @@ class DesktopWidget(MainWindow):
         if full:
             layout.setContentsMargins(24, 20, 24, 20)
             layout.setSpacing(14)
-            self.resize(620, 850)
+            self.resize(620, 870)
 
         elif mini:
             layout.setContentsMargins(10, 10, 10, 10)
             layout.setSpacing(6)
-            self.resize(260, 200)
+            self.resize(260, 210)
 
         else:
             layout.setContentsMargins(12, 12, 12, 12)
             layout.setSpacing(6)
-            self.resize(300, 410)
+            self.resize(300, 430)
 
         if hasattr(self, 'calendar_data'):
             self.render_calendar(*self.calendar_data)
@@ -221,6 +246,7 @@ class DesktopWidget(MainWindow):
         self.save_settings()
 
 
+    
     def adapt_layout(self):
         full = self.mode == "full"
         mini = self.mode == "mini"
@@ -231,8 +257,10 @@ class DesktopWidget(MainWindow):
             f"QWidget {{ font-size: {base_size}px; }}"
         )
 
+        # ==================== 顶部标题 ====================
+
         self.header_label.setStyleSheet(
-            f"font-size: {20 if full else 14}px;"
+            f"font-size: {20 if full else (13 if mini else 14)}px;"
             "font-weight: bold;"
             "color: #9171B8;"
         )
@@ -254,32 +282,77 @@ class DesktopWidget(MainWindow):
             "color: #AA96BB;"
         )
 
-        self.hero_widget.layout().setContentsMargins(
-            *([18] * 4 if full else [10] * 4)
-        )
+        # ==================== 外层签到卡片 ====================
 
-        self.hero_widget.layout().setSpacing(
-            8 if full else 5
-        )
+        hero_layout = self.hero_widget.layout()
+
+        if mini:
+            hero_layout.setContentsMargins(10, 5, 10, 6)
+            hero_layout.setSpacing(0)
+        elif full:
+            hero_layout.setContentsMargins(18, 18, 18, 18)
+            hero_layout.setSpacing(8)
+        else:
+            hero_layout.setContentsMargins(10, 10, 10, 10)
+            hero_layout.setSpacing(5)
+
+        self.hero_widget.setMinimumHeight(0)
+        self.hero_widget.setMaximumHeight(16777215)
+
+        # ==================== 内层统计卡片 ====================
 
         for card in self.stat_cards:
-            card.layout().setContentsMargins(
-                *([9] * 4 if full else [3] * 4)
-            )
-            card.layout().setSpacing(
-                5 if full else 2
-            )
+
+            card_layout = card.layout()
+
+            # 先解除之前可能存在的固定高度限制
+            card.setMinimumHeight(0)
+            card.setMaximumHeight(16777215)
 
             for label in card.findChildren(QLabel):
+                label.setMinimumHeight(0)
+                label.setMaximumHeight(16777215)
+
+            if mini:
+                # 极简模式：统一控制白色卡片高度
+                card_layout.setContentsMargins(2, 2, 2, 2)
+                card_layout.setSpacing(0)
+
+                card.setFixedHeight(44)
+
+            elif full:
+                card_layout.setContentsMargins(9, 9, 9, 9)
+                card_layout.setSpacing(5)
+
+            else:
+                card_layout.setContentsMargins(3, 3, 3, 3)
+                card_layout.setSpacing(2)
+
+            for label in card.findChildren(QLabel):
+
                 if label.objectName() == "statNumber":
+
+                    number_size = (
+                        30 if full else (18 if mini else 24)
+                    )
+
                     label.setStyleSheet(
-                        f"font-size: {30 if full else 24}px;"
+                        f"font-size: {number_size}px;"
                         "font-weight: bold;"
                         "color: #A18CD1;"
                     )
+
+                    if mini:
+                        label.setFixedHeight(21)
+
                 else:
+
+                    caption_size = (
+                        13 if full else (9 if mini else 10)
+                    )
+
                     label.setStyleSheet(
-                        f"font-size: {13 if full else 10}px;"
+                        f"font-size: {caption_size}px;"
                         "color: #9270B8;"
                     )
 
@@ -287,6 +360,11 @@ class DesktopWidget(MainWindow):
                         label.setText(
                             label.text().split(" / ")[0]
                         )
+
+                    if mini:
+                        label.setFixedHeight(13)
+
+        # ==================== 日历布局 ====================
 
         self.calendar_grid.setSpacing(
             5 if full else 3
@@ -296,6 +374,7 @@ class DesktopWidget(MainWindow):
             self.calendar_grid.setColumnStretch(col, 1)
 
         for i in range(self.calendar_grid.count()):
+
             item = self.calendar_grid.itemAt(i)
             widget = item.widget()
 
@@ -313,6 +392,7 @@ class DesktopWidget(MainWindow):
                 widget.setFixedHeight(
                     22 if full else 16
                 )
+
                 widget.setStyleSheet(
                     f"font-size: {13 if full else 10}px;"
                     "color: #A18CD1;"
@@ -321,7 +401,6 @@ class DesktopWidget(MainWindow):
 
             content = widget.text()
             day = content.splitlines()[0]
-            signed = chr(10003) in content
 
             if not full:
                 widget.setText(day)
@@ -330,20 +409,27 @@ class DesktopWidget(MainWindow):
                 44 if full else 25
             )
 
-            old_style = widget.styleSheet()
-
             widget.setStyleSheet(
-                old_style
+                widget.styleSheet()
                 + f"font-size: {13 if full else 11}px;"
                 + "padding: 0px;"
             )
+
+        # ==================== 操作按钮 ====================
 
         for button in self.action_buttons:
             button.setMinimumHeight(
                 38 if full else 28
             )
 
+        # ==================== 刷新布局 ====================
+
+        self.hero_widget.layout().activate()
+
         self.centralWidget().layout().activate()
+
+        self.centralWidget().adjustSize()
+
 
     def render_calendar(self, year, month, signed_days):
         super().render_calendar(year, month, signed_days)
@@ -378,11 +464,11 @@ class DesktopWidget(MainWindow):
         self.apply_rounded_background()
 
         if self.mode == "mini":
-            self.setFixedSize(260, 200)
+            self.setFixedSize(260, 210)
         elif self.mode == "compact":
-            self.setFixedSize(300, 410)
+            self.setFixedSize(300, 430)
         else:
-            self.resize(620, 850)
+            self.resize(620, 870)
 
         self.setWindowOpacity(self.opacity / 100)
 
@@ -425,6 +511,11 @@ class DesktopWidget(MainWindow):
         self.tray.setIcon(icon)
 
         self.apply_rounded_background()
+        if hasattr(self, "task_status_label"):
+            self.task_status_label.setStyleSheet(
+                "font-size: 10px; padding: 5px 8px; border-radius: 7px;"
+                f"background-color: {theme['hero']}; color: {theme['text']};"
+            )
 
     def change_theme(self, name):
         if name not in THEMES:
@@ -470,8 +561,91 @@ class DesktopWidget(MainWindow):
         self.apply_window_flags()
         self.save_settings()
 
+    def show_task_settings(self):
+        dialog = TaskSettingsDialog(self, theme_name=self.theme_name)
+        dialog.exec()
+        self.refresh_task_status()
+
+    def refresh_task_status(self):
+        if self.task_status_worker is not None and self.task_status_worker.isRunning():
+            return
+
+        worker = TaskWorker(get_task_status, parent=self)
+        self.task_status_worker = worker
+        worker.succeeded.connect(self._task_status_loaded)
+        worker.failed.connect(self._task_status_failed)
+        worker.finished.connect(self._task_status_worker_finished)
+        worker.start()
+
+    def _task_status_loaded(self, data):
+        if not hasattr(self, "task_status_label"):
+            return
+
+        if not data.get("exists"):
+            message = "自动签到任务未安装"
+        elif not data.get("enabled"):
+            message = "自动签到已暂停"
+        elif not data.get("supported_trigger"):
+            message = "自动签到已启用 · 触发器需检查"
+        else:
+            next_run = data.get("next_run", "")
+            try:
+                next_time = next_run.split(" ")[1][:5]
+            except (IndexError, AttributeError):
+                next_time = "--:--"
+            message = f"自动签到已启用 · 下次 {next_time}"
+
+        self.task_status_label.setText(message)
+        theme = THEMES[self.theme_name]
+        self.task_status_label.setStyleSheet(
+            "font-size: 10px; padding: 5px 8px; border-radius: 7px;"
+            f"background-color: {theme['hero']}; color: {theme['text']};"
+        )
+
+    def _task_status_failed(self, message):
+        if hasattr(self, "task_status_label"):
+            self.task_status_label.setText("自动签到状态暂不可用")
+        self.append_log("读取 Windows 自动签到任务失败：" + message)
+
+    def _task_status_worker_finished(self):
+        worker = self.task_status_worker
+        self.task_status_worker = None
+        if worker is not None:
+            worker.deleteLater()
+
+    def toggle_startup(self, enabled):
+        try:
+            actual = set_startup_enabled(enabled)
+        except Exception as exc:
+            QMessageBox.warning(self, "开机自启动设置失败", str(exc))
+            return
+
+        if actual != enabled:
+            QMessageBox.warning(
+                self, "设置未生效",
+                "Windows 未能确认开机自启动设置，请检查权限或注册表状态。"
+            )
+        else:
+            self.append_log(
+                "已开启开机自启动。" if enabled else "已关闭开机自启动。"
+            )
+
     def show_settings(self):
         menu = QMenu(self)
+
+        menu.addAction(
+            "\u81ea\u52a8\u7b7e\u5230\u7ba1\u7406",
+            self.show_task_settings
+        )
+
+        menu.addSeparator()
+
+        startup_action = menu.addAction("开机时启动桌面便签")
+        startup_action.setCheckable(True)
+        startup_action.setChecked(is_startup_enabled())
+        startup_action.toggled.connect(self.toggle_startup)
+
+        menu.addSeparator()
 
         modes = menu.addMenu("桌面显示模式")
 
@@ -651,13 +825,31 @@ class DesktopWidget(MainWindow):
 
 def main():
     app = QApplication(sys.argv)
+    app.setOrganizationName("ChangpeiAutoSign")
+    app.setApplicationName("DesktopWidget")
     app.setQuitOnLastWindowClosed(False)
     app.setStyleSheet(STYLE)
+
+    lock_dir = (
+        __import__("pathlib").Path.home()
+        / "AppData" / "Local" / "ChangpeiAutoSign"
+    )
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    lock = QLockFile(str(lock_dir / "desktop.lock"))
+    if not lock.tryLock(100):
+        QMessageBox.information(
+            None,
+            "长佩签到",
+            "桌面便签已经在运行中，可以从系统托盘打开。"
+        )
+        return
 
     window = DesktopWidget()
     window.show()
 
-    sys.exit(app.exec())
+    exit_code = app.exec()
+    lock.unlock()
+    sys.exit(exit_code)
 
 
 if __name__ == "__main__":
