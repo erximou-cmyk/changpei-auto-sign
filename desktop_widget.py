@@ -9,10 +9,13 @@ from PySide6.QtWidgets import (
     QMenu,
     QSystemTrayIcon,
     QStyle,
+    QWidget,
     QFrame,
 )
 
 from gui import MainWindow, STYLE
+from themes import THEMES, recolor
+from app_icon import create_icon
 
 
 class DesktopWidget(MainWindow):
@@ -35,6 +38,12 @@ class DesktopWidget(MainWindow):
         self.opacity = self.settings.value(
             "opacity", 100, type=int
         )
+
+        self.theme_name = self.settings.value(
+            "theme", "lavender"
+        )
+        if self.theme_name not in THEMES:
+            self.theme_name = "lavender"
 
         self.drag_position = None
         self.quitting = False
@@ -366,6 +375,7 @@ class DesktopWidget(MainWindow):
         self.setMaximumSize(16777215, 16777215)
 
         self.setWindowFlags(flags)
+        self.apply_rounded_background()
 
         if self.mode == "mini":
             self.setFixedSize(260, 200)
@@ -380,8 +390,80 @@ class DesktopWidget(MainWindow):
             "已置顶" if self.pinned else "置顶"
         )
 
+        self.apply_theme()
         self.move(position)
         self.show()
+
+
+    def apply_theme(self):
+        theme = THEMES[self.theme_name]
+
+        QApplication.instance().setStyleSheet(
+            recolor(STYLE, self.theme_name)
+        )
+
+        for widget in self.findChildren(QWidget):
+            style = widget.styleSheet()
+
+            if not style:
+                continue
+
+            previous = widget.property("themed_style")
+            original = widget.property("original_style")
+
+            if original is None or style != previous:
+                original = style
+
+            updated = recolor(original, self.theme_name)
+
+            widget.setProperty("original_style", original)
+            widget.setProperty("themed_style", updated)
+            widget.setStyleSheet(updated)
+
+        icon = create_icon(theme["primary"])
+        self.setWindowIcon(icon)
+        self.tray.setIcon(icon)
+
+        self.apply_rounded_background()
+
+    def change_theme(self, name):
+        if name not in THEMES:
+            return
+
+        self.theme_name = name
+        self.apply_theme()
+        self.save_settings()
+
+    def apply_rounded_background(self):
+        theme = THEMES[self.theme_name]
+        compact = self.mode != "full"
+
+        self.setAttribute(
+            Qt.WidgetAttribute.WA_TranslucentBackground,
+            compact
+        )
+
+        if compact:
+            self.setStyleSheet(
+                "QMainWindow { background: transparent; }"
+            )
+
+            self.centralWidget().setStyleSheet(
+                "QWidget#central {"
+                f"background-color: {theme['background']};"
+                "border-radius: 16px;"
+                "}"
+                f"QWidget {{ font-size: {10 if self.mode == 'mini' else 11}px; }}"
+            )
+        else:
+            self.setStyleSheet("")
+            self.centralWidget().setStyleSheet(
+                "QWidget#central {"
+                f"background-color: {theme['background']};"
+                "border-radius: 0px;"
+                "}"
+                "QWidget { font-size: 13px; }"
+            )
 
     def toggle_pin(self):
         self.pinned = not self.pinned
@@ -407,7 +489,22 @@ class DesktopWidget(MainWindow):
                 self.apply_mode(m)
             )
 
-        opacity_menu = menu.addMenu("窗口透明度")
+        theme_menu = menu.addMenu(
+            "\u989c\u8272\u4e3b\u9898"
+        )
+
+        for key, theme in THEMES.items():
+            action = theme_menu.addAction(theme["name"])
+            action.setCheckable(True)
+            action.setChecked(self.theme_name == key)
+            action.triggered.connect(
+                lambda checked=False, k=key:
+                self.change_theme(k)
+            )
+
+        opacity_menu = menu.addMenu(
+            "\u7a97\u53e3\u900f\u660e\u5ea6"
+        )
 
         for value in [100, 90, 80, 70, 60, 50]:
             action = opacity_menu.addAction(
@@ -491,6 +588,7 @@ class DesktopWidget(MainWindow):
             self.showMinimized()
 
     def save_settings(self):
+        self.settings.setValue("theme", self.theme_name)
         self.settings.setValue("mode", self.mode)
         self.settings.setValue("pinned", self.pinned)
         self.settings.setValue("opacity", self.opacity)
@@ -516,6 +614,7 @@ class DesktopWidget(MainWindow):
                 )
 
         self.adapt_layout()
+        self.apply_theme()
 
         self.action_buttons[0].setText(
             "今日已签到 ♡"
