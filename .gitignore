@@ -14,3 +14,10 @@ screenshots/
 # Backup and temporary test files
 *.bak
 test_notify.py
+
+# Desktop client runtime files
+.session.lock
+gui_settings.json
+.gui-cache/
+build/
+dist/

@@ -7,6 +7,8 @@ from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
 from playwright.sync_api import sync_playwright
+from session_lock import session_lock
+from sign_result import emit_result, emit_error
 
 # ==================== 基础配置 ====================
 
@@ -149,6 +151,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
     logger.info("=" * 45)
@@ -157,7 +160,7 @@ def main():
     cleanup_logs()
 
     try:
-        with sync_playwright() as p:
+        with session_lock(), sync_playwright() as p:
             context = p.chromium.launch_persistent_context(
                 user_data_dir=str(PROFILE_DIR),
                 channel="msedge",
@@ -197,6 +200,8 @@ def main():
 
                 # 防止重复签到
                 if today_day in sign_data["list"]:
+                    if args.json:
+                        emit_result(sign_data, "already_signed")
                     logger.info(
                         "今日已经签到，无需重复签到"
                     )
@@ -204,6 +209,8 @@ def main():
 
                 # 仅查询模式
                 if args.check_only:
+                    if args.json:
+                        emit_result(sign_data, "query")
                     logger.info(
                         "今日尚未签到，仅查询模式"
                     )
@@ -274,6 +281,9 @@ def main():
                 print_sign_data(verify_data)
 
                 # 发送签到成功通知
+                if args.json:
+                    emit_result(verify_data, "signed")
+
                 safe_notify(True, verify_data)
 
                 return 0
@@ -282,6 +292,9 @@ def main():
                 context.close()
 
     except Exception as exc:
+        if args.json:
+            emit_error(exc)
+
         logger.error(
             "签到失败：%s - %s",
             type(exc).__name__,

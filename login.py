@@ -1,6 +1,7 @@
 
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from session_lock import session_lock
 
 BASE_DIR = Path(__file__).resolve().parent
 PROFILE_DIR = BASE_DIR / "browser_profile"
@@ -11,7 +12,7 @@ URL = "https://www.gongzicp.com/user/sign"
 def main():
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
 
-    with sync_playwright() as p:
+    with session_lock(), sync_playwright() as p:
         context = p.chromium.launch_persistent_context(
     	user_data_dir=str(PROFILE_DIR),
     	channel="msedge",
