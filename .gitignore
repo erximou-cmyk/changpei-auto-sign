@@ -21,3 +21,11 @@ gui_settings.json
 .gui-cache/
 build/
 dist/
+
+# PyInstaller build artifacts
+build/
+dist/
+*.spec
+
+# Local backup files
+*.bak2
