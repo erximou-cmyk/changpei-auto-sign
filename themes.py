@@ -14,6 +14,8 @@ THEMES = {
         "button": "#EDE2F5",
         "hover": "#E2D2F0",
         "primary_hover": "#9076C4",
+        "border": "#E3D6EE",
+        "input": "#FFFCFF",
     },
     "peach": {
         "name": "蜜桃奶油粉",
@@ -28,6 +30,8 @@ THEMES = {
         "button": "#F5DFE7",
         "hover": "#EFCFDA",
         "primary_hover": "#C8879E",
+        "border": "#EFD5DF",
+        "input": "#FFFCFD",
     },
     "mint": {
         "name": "清新薄荷绿",
@@ -42,6 +46,8 @@ THEMES = {
         "button": "#DCECE3",
         "hover": "#CDE3D7",
         "primary_hover": "#73A38D",
+        "border": "#D4E7DC",
+        "input": "#FCFFFD",
     },
     "cream": {
         "name": "暖调奶油白",
@@ -56,6 +62,8 @@ THEMES = {
         "button": "#EFE4D6",
         "hover": "#E6D6C2",
         "primary_hover": "#A98C6C",
+        "border": "#E6D9C8",
+        "input": "#FFFDFA",
     },
 }
 
@@ -101,3 +109,106 @@ def recolor(style, theme_name):
         replace,
         style,
     )
+
+def dialog_stylesheet(theme_name):
+    """Return a complete, theme-aware stylesheet for the task settings dialog."""
+    theme = THEMES.get(theme_name, THEMES["lavender"])
+    bg = theme["background"]
+    hero = theme["hero"]
+    primary = theme["primary"]
+    text = theme["text"]
+    muted = theme["muted"]
+    border = theme["border"]
+    input_bg = theme["input"]
+    button = theme["button"]
+    hover = theme["hover"]
+    primary_hover = theme["primary_hover"]
+
+    return f"""
+    QDialog {{
+        background-color: {bg};
+        color: {text};
+        font-family: "Microsoft YaHei UI";
+        font-size: 12px;
+    }}
+    QLabel {{ color: {text}; }}
+    QLabel#sectionTitle {{
+        color: {text};
+        font-size: 17px;
+        font-weight: 700;
+        padding-top: 3px;
+    }}
+    QLabel#subtitle {{
+        color: {muted};
+        font-size: 11px;
+    }}
+    QLabel#taskStatus {{
+        background-color: {hero};
+        color: {text};
+        border-radius: 9px;
+        padding: 8px 10px;
+        font-weight: 600;
+    }}
+    QCheckBox {{
+        color: {text};
+        spacing: 8px;
+        padding: 3px 0;
+    }}
+    QCheckBox::indicator {{
+        width: 17px;
+        height: 17px;
+        border: 1px solid {border};
+        border-radius: 5px;
+        background-color: {input_bg};
+    }}
+    QCheckBox::indicator:checked {{
+        background-color: {primary};
+        border: 1px solid {primary};
+    }}
+    QCheckBox::indicator:disabled {{
+        background-color: {button};
+        border-color: {border};
+    }}
+    QTimeEdit, QSpinBox, QComboBox {{
+        background-color: {input_bg};
+        color: {text};
+        border: 1px solid {border};
+        border-radius: 7px;
+        padding: 6px 8px;
+        min-height: 22px;
+        selection-background-color: {primary};
+    }}
+    QTimeEdit:focus, QSpinBox:focus, QComboBox:focus {{
+        border: 1px solid {primary};
+    }}
+    QComboBox QAbstractItemView {{
+        background-color: {input_bg};
+        color: {text};
+        selection-background-color: {hero};
+        border: 1px solid {border};
+    }}
+    QPushButton {{
+        background-color: {button};
+        color: {text};
+        border: none;
+        border-radius: 9px;
+        padding: 9px 14px;
+        min-height: 20px;
+        font-weight: 600;
+    }}
+    QPushButton:hover {{ background-color: {hover}; }}
+    QPushButton#primary {{
+        background-color: {primary};
+        color: white;
+    }}
+    QPushButton#primary:hover {{
+        background-color: {primary_hover};
+    }}
+    QPushButton:disabled {{
+        background-color: {button};
+        color: {muted};
+    }}
+    QFrame[frameShape="4"] {{
+        color: {border};
+    }}
+    """
