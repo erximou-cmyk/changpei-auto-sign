@@ -1,4 +1,4 @@
-.env
+﻿.env
 .venv/
 logs/
 __pycache__/
@@ -10,22 +10,20 @@ session_storage.json
 
 # Debug files
 screenshots/
-
 # Backup and temporary test files
 *.bak
 test_notify.py
-
 # Desktop client runtime files
 .session.lock
 gui_settings.json
 .gui-cache/
 build/
 dist/
-
 # PyInstaller build artifacts
-build/
-dist/
-*.spec
-
 # Local backup files
 *.bak2
+
+# Local installation and patch files
+/ChangpeiAutoSign/
+/README-EXE-PATCH.md
+/淇璇存槑.txt
