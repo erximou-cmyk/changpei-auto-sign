@@ -10,11 +10,21 @@ from playwright.sync_api import sync_playwright
 from session_lock import session_lock
 from sign_result import emit_result, emit_error
 
+# Frozen Windows Worker may inherit a legacy console code page when its
+# stdout is redirected to QProcess. Force UTF-8 before configuring logging.
+for _stream_name in ("stdout", "stderr"):
+    _stream = getattr(sys, _stream_name, None)
+    if _stream is not None and hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+
 # ==================== 基础配置 ====================
 
-BASE_DIR = Path(__file__).resolve().parent
-PROFILE_DIR = BASE_DIR / "browser_profile"
-LOG_DIR = BASE_DIR / "logs"
+from app_paths import PROFILE_DIR, LOG_DIR, ensure_user_data
+
+ensure_user_data()
 
 URL = "https://www.gongzicp.com/user/sign"
 BEIJING_TZ = timezone(timedelta(hours=8))
@@ -147,12 +157,12 @@ def print_sign_data(sign_data):
 
 # ==================== 签到主程序 ====================
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--check-only", action="store_true")
     parser.add_argument("--json", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     logger.info("=" * 45)
     logger.info("长佩文学浏览器自动签到程序启动")

@@ -5,8 +5,7 @@ from pathlib import Path
 from contextlib import contextmanager
 
 
-BASE_DIR = Path(__file__).resolve().parent
-LOCK_FILE = BASE_DIR / ".session.lock"
+from app_paths import LOCK_FILE, ensure_user_data
 
 
 class SessionBusyError(RuntimeError):
@@ -15,6 +14,7 @@ class SessionBusyError(RuntimeError):
 
 @contextmanager
 def session_lock(timeout=30):
+    ensure_user_data()
     with open(LOCK_FILE, "a+b") as file:
         file.seek(0, 2)
 

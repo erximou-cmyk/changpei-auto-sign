@@ -358,15 +358,22 @@ class MainWindow(QMainWindow):
         process = QProcess(self)
         self.process = process
 
-        process.setProgram(sys.executable)
-
-        process.setArguments([
-            "-u",
-            str(BASE_DIR / script),
-            *args,
-        ])
-
-        process.setWorkingDirectory(str(BASE_DIR))
+        command = {"query": "--check", "sign": "--sign", "login": "--login"}[action]
+        if getattr(sys, "frozen", False):
+            worker = Path(sys.executable).with_name("ChangpeiWorker.exe")
+            # Debug executable is itself console-capable.
+            if Path(sys.executable).stem == "ChangpeiDebug":
+                worker = Path(sys.executable)
+            process.setProgram(str(worker))
+            process.setArguments([command])
+            process.setWorkingDirectory(str(worker.parent))
+        else:
+            executable = Path(sys.executable)
+            if executable.name.lower() == "pythonw.exe":
+                executable = executable.with_name("python.exe")
+            process.setProgram(str(executable))
+            process.setArguments(["-u", str(BASE_DIR / "launcher.py"), command])
+            process.setWorkingDirectory(str(BASE_DIR))
 
         environment = (
             QProcessEnvironment.systemEnvironment()
@@ -387,9 +394,6 @@ class MainWindow(QMainWindow):
 
         process.finished.connect(self.process_finished)
         process.errorOccurred.connect(self.process_error)
-
-        if action == "login":
-            process.started.connect(self.login_prompt)
 
         process.start()
 
