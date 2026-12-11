@@ -1,24 +1,21 @@
-
 <div align="center">
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:a18cd1,100:e8b8d8&height=200&section=header&text=Changpei%20Auto%20Sign&fontSize=45&fontColor=ffffff&fontAlignY=38&desc=Daily%20Check-in%20Automation&descAlignY=60&descSize=17" />
 
 # 🌷 长佩文学自动签到
 
-<img src="https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white" />
-<img src="https://img.shields.io/badge/Playwright-Browser-45ba63?style=flat-square&logo=playwright" />
-<img src="https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows" />
-<img src="https://img.shields.io/badge/Version-v1.1.0-a18cd1?style=flat-square" />
-<img src="https://img.shields.io/badge/Status-Working-e8b8d8?style=flat-square" />
+<img src="https://img.shields.io/badge/Version-v1.2.0--dev-a18cd1?style=flat-square" />
+<img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D4?style=flat-square&logo=windows" />
+<img src="https://img.shields.io/badge/Automation-Playwright-45ba63?style=flat-square&logo=playwright" />
+<img src="https://img.shields.io/badge/License-MIT-e8b8d8?style=flat-square" />
 
 <p><i>妈妈再也不会担心我的补签卡不够用啦~</i></p>
-
-<p>每天凌晨自动签到，把快乐留给看文的时间 ♡</p>
+<p>每天自动签到，把快乐留给看文的时间 ♡</p>
 
 [项目介绍](#-项目介绍--about) ·
-[一键安装](#-一键安装--easy-setup) ·
-[手动安装](#-快速开始--quick-start) ·
-[自动签到配置](#-定时任务--automation) ·
+[Windows 桌面版](#-windows-桌面版--desktop-app) ·
+[源码安装](#-源码安装--source-setup) ·
+[定时任务](#-定时任务--automation) ·
 [常见问题](#-常见问题--faq)
 
 </div>
@@ -27,159 +24,105 @@
 
 ## 🌸 项目介绍 · About
 
-一个基于 Python + Playwright 实现的长佩文学每日自动签到工具。
+一个基于 Python + Playwright 实现的长佩文学每日自动签到工具，并提供 Windows 桌面客户端。
 
-通过 Microsoft Edge 浏览器模拟正常的网页签到操作，利用持久化浏览器会话保存登录状态，并结合 Windows 任务计划程序，实现每日自动签到。
+程序通过 Microsoft Edge 浏览器执行网页签到，使用持久化浏览器会话保存登录状态，并结合 Windows 任务计划程序实现每日自动签到。首次使用需要在浏览器中手动登录；登录状态有效时，后续任务可以复用本地会话。
 
-只需首次手动登录，后续即可在登录状态有效时自动运行，无需每天打开网页，也无需手动抓取 Cookie 或 Token。
+v1.2.0-dev 增加了桌面便签、签到日历、主题设置、任务状态查看与设置、系统托盘和开机启动选项，并提供独立 EXE 及 Inno Setup 安装包。
 
-适合和我一样喜欢看文、却总是忘记签到的长佩读者。
-
-> GitHub 仅用于托管项目代码，签到程序实际运行在你自己的电脑上。
+> GitHub 仅用于托管项目代码和发布文件。签到程序运行在用户自己的 Windows 电脑上。
 
 ## ✨ 功能特性 · Features
 
 | 功能 | 说明 |
 | --- | --- |
-| 📅 每日自动签到 | 默认每天北京时间 00:01 执行 |
-| 🔐 持久化登录 | 首次手动登录，后续复用浏览器会话 |
-| 🔄 会话刷新 | 等待网页自动处理登录会话刷新 |
+| 📅 每日自动签到 | 通过 Windows 任务计划程序定时执行 |
+| 🔐 持久化登录 | 首次手动登录，后续复用本地 Edge 浏览器会话 |
 | 🌙 后台运行 | 支持 Headless 无头浏览器模式 |
 | 🛡️ 重复签到保护 | 已签到时自动跳过 |
-| ✅ 二次验证 | 签到后重新查询服务器记录 |
-| 📊 签到统计 | 连续、累计及本月签到天数 |
+| ✅ 签到状态验证 | 查询服务器签到记录并输出结构化结果 |
+| 📊 签到统计 | 展示连续、累计及本月签到天数 |
 | 💌 桌面通知 | 签到成功或失败时发送 Windows 通知 |
-| 🔁 失败重试 | 每隔 5 分钟重试，最多 3 次 |
-| 💤 睡眠唤醒 | 支持 Windows 定时任务唤醒配置 |
-| 📝 日志记录 | 按日期保存本地运行日志 |
+| 🔁 失败重试 | Windows 任务计划程序可配置失败重试 |
+| 💤 睡眠唤醒 | 支持 Windows 任务计划程序唤醒设置 |
+| 📝 日志记录 | 按日期保存浏览器运行日志 |
 | 🧹 日志清理 | 自动清理超过保留期限的浏览器日志 |
-| 🔒 隐私保护 | 登录会话及个人凭证仅保存在本地 |
-| 📦 一键安装 | 双击 setup.bat 即可进入自动部署流程 |
-| 🌍 时区转换 | 根据安装时的本地时区推荐签到时间 |
+| 🪟 桌面便签 | 在桌面显示签到状态和签到日历 |
+| 🎨 多款主题 | 提供多套桌面及设置窗口主题 |
+| ⚙️ 任务管理 | 查看已有签到任务状态并调整支持的任务设置 |
+| 🧷 系统托盘 | 支持从系统托盘访问桌面程序 |
+| 🚀 开机启动选项 | 可由用户主动选择是否随 Windows 启动桌面便签 |
+| 📦 独立程序 | 提供 Windows EXE 发行包，不需要用户单独安装 Python |
+| 🔒 隐私保护 | 浏览器登录会话及个人运行数据保存在本地 |
 
-## 💻 技术栈 · Tech Stack
+> **版本说明：** 当前仓库处于 v1.2.0-dev 发布准备阶段。桌面客户端、EXE 打包及安装包已在开发者电脑完成运行测试。全新用户首次创建定时任务、卸载时任务清理等行为仍需进一步验证，正式发布前会补充测试结果。
 
-| 技术 | 用途 |
-| --- | --- |
-| Python | 核心程序开发 |
-| Playwright | 浏览器自动化 |
-| Microsoft Edge | 网页签到与登录会话管理 |
-| Winotify | Windows 桌面通知 |
-| Windows Task Scheduler | 定时运行、唤醒与失败重试 |
-| Requests | 旧版 HTTP API 实现 |
-| Python-dotenv | 旧版环境变量管理 |
+## 🪟 Windows 桌面版 · Desktop App
 
-## 📁 项目结构 · Structure
+v1.2.0-dev 提供两种 Windows 发行包：
 
-```text
-changpei-auto-sign/
-├── setup.bat           # 双击安装入口
-├── setup.ps1           # 一键安装与部署脚本
-├── browser_sign.py     # 浏览器自动签到主程序
-├── login.py            # 首次登录及登录状态恢复
-├── notifier.py         # Windows 桌面通知模块
-├── run.py              # 旧版 Requests 签到程序
-├── requirements.txt    # Python 依赖
-├── .env.example        # 旧版环境变量配置示例
-├── .gitignore          # Git 忽略规则
-├── LICENSE             # MIT 开源许可证
-├── README.md           # 项目使用说明
-│
-├── browser_profile/    # 本地浏览器登录会话
-├── logs/               # 本地运行日志
-├── .venv/              # Python 虚拟环境
-└── .env                # 旧版登录凭证（可选）
-```
+| 下载文件 | 适合人群 | 使用方式 |
+| --- | --- | --- |
+| `ChangpeiAutoSign-v1.2.0-Setup.exe` | 普通用户（推荐） | 运行安装程序，按向导完成安装 |
+| `ChangpeiAutoSign-v1.2.0-Portable.zip` | 希望免安装运行的用户 | 解压后运行 `ChangpeiAutoSign.exe` |
 
-其中 `browser_profile/`、`logs/`、`.venv/` 和 `.env`
-均为本地文件，不应上传至 GitHub。
+**下载入口：** [GitHub Releases](https://github.com/erximou-cmyk/changpei-auto-sign/releases)
 
-## 🌷 一键安装 · Easy Setup
+> Release 尚未发布前，上述页面可能没有 v1.2.0 安装文件。请以 Releases 页面实际提供的附件为准。
 
-> 从 v1.1.0 开始，支持双击安装与自动部署！
+### 桌面客户端功能
 
-不熟悉命令行？没关系！
+- 桌面小日历：查看今日签到状态及月度签到日期。
+- 签到数据：查看连续签到、累计签到和本月签到统计。
+- 主题设置：选择内置桌面主题。
+- 任务设置：查看已有 `Changpei Auto Sign` 计划任务状态，并调整程序支持的设置。
+- 系统托盘：隐藏桌面便签后可从托盘重新打开或退出程序。
+- 开机启动：可在程序菜单中主动启用或关闭当前 Windows 用户的桌面便签自启动。
 
-现在只需要双击安装脚本，按照提示完成登录，
-就可以轻松配置每日自动签到啦~
+### 安装版使用步骤
 
-### 📦 安装前准备
+1. 从 [GitHub Releases](https://github.com/erximou-cmyk/changpei-auto-sign/releases) 下载 `ChangpeiAutoSign-v1.2.0-Setup.exe`。
+2. 双击运行安装程序，选择安装位置及快捷方式选项。
+3. 安装完成后启动“长佩文学自动签到”。
+4. 首次使用时，根据程序提示完成长佩账号登录及签到状态检查。
+5. 在任务管理设置中查看现有计划任务状态。
 
-请确保电脑已安装：
+### 便携版使用步骤
 
-- Windows 10 / 11
-- [Python](https://www.python.org/downloads/)（推荐 3.13）
-- [Microsoft Edge](https://www.microsoft.com/edge)
+1. 下载 `ChangpeiAutoSign-v1.2.0-Portable.zip`。
+2. 将 ZIP 解压到一个固定目录。
+3. 运行解压目录中的 `ChangpeiAutoSign.exe`。
 
-安装 Python 时，请勾选 Add Python to PATH。
+便携版同样需要 Windows 及可用的 Microsoft Edge 浏览器。不要只复制主 EXE；`_internal` 目录和 `ChangpeiWorker.exe` 必须与主程序一起保留。
 
-### 🚀 安装步骤
+### 运行环境与用户数据
 
-1. 前往 [Releases](https://github.com/erximou-cmyk/changpei-auto-sign/releases/latest) 下载最新版本源码。
-2. 将压缩包解压到固定目录。
-3. 确认脚本内容可信后，双击 `setup.bat`。
-4. 按照提示在 Edge 浏览器中登录长佩文学。
-5. 登录完成后，返回安装窗口按 Enter。
-6. 设置每日签到时间，直接回车使用推荐时间。
-7. 等待安装完成。
+- 支持环境：Windows 10 / Windows 11 64 位。
+- 浏览器：需要安装 Microsoft Edge，程序通过 Edge 通道启动浏览器。
+- 安装版和便携版均使用当前 Windows 用户的数据目录保存运行数据，默认位于 `%LOCALAPPDATA%\ChangpeiAutoSign`。
+- 用户数据目录可能包含浏览器登录会话、日志和配置。不要将其上传至 GitHub 或分享给他人。
+- 卸载程序时，请勿手动删除用户数据目录，除非你确认不再需要其中的登录状态和记录。
 
-### ✨ 安装脚本会自动完成什么？
+### 定时任务的重要说明
 
-| 步骤 | 安装内容 |
-| --- | --- |
-| 01 | 检查 Python、Edge 及项目文件 |
-| 02 | 创建或复用 Python 虚拟环境 |
-| 03 | 安装项目所需依赖 |
-| 04 | 引导登录或复用已有登录会话 |
-| 05 | 验证账号登录及签到状态 |
-| 06 | 配置 Windows 每日自动签到任务 |
-| 07 | 显示安装结果及下次运行时间 |
+桌面客户端的任务管理界面用于读取和调整已有的 `Changpei Auto Sign` 计划任务。**当前版本尚未完成全新 Windows 用户首次创建计划任务的完整验证。** 如果任务状态显示不存在，不要假设自动签到已经启用；请等待后续版本说明或按照项目更新后的操作指引完成配置。
 
-### ⚙️ 默认自动签到配置
-
-- 推荐签到时间：北京时间 00:01
-- 自动转换为安装时的电脑本地时间
-- 支持自定义每日签到时间
-- 签到失败后每隔 5 分钟重试，最多 3 次
-- 支持 Windows 睡眠唤醒配置
-- 错过任务后补执行
-- 自动清理过期浏览器日志
-- 签到成功与失败桌面通知
-
-> [!TIP]
-> 已经安装过旧版本的用户也可以运行安装脚本。
-> 脚本支持复用已有虚拟环境及登录会话，
-> 并在覆盖已有定时任务之前征求用户确认。
-
-> [!IMPORTANT]
-> 请不要在安装完成后随意移动或删除项目目录，
-> 否则 Windows 定时任务可能无法找到程序。
-> 如果需要更换目录，请重新运行安装脚本。
-> 采用夏令时的地区可能需要重新调整签到时间。
-
-> [!NOTE]
-> 如果定时任务注册时提示权限不足，
-> 可以尝试以管理员身份运行安装脚本，
-> 但请保持使用同一个 Windows 用户。
-> 电脑完全关机或用户注销后，任务可能无法运行。
-
-安装完成后，就可以安心看文啦 ♡
-
-如果你希望手动配置项目，
-也可以继续阅读下方的快速开始教程。
+开机启动选项控制的是桌面便签程序，不等同于 Windows 定时签到任务。关闭桌面便签不代表自动签到任务已关闭。
 
 ---
 
-## 🚀 快速开始 · Quick Start
+## 🧰 源码安装 · Source Setup
 
-### 0. 环境准备
+源码安装适合开发者、希望自行运行 Python 脚本的用户，以及需要检查或修改程序的用户。
+
+### 环境准备
 
 请确保电脑已安装：
 
 - Windows 10 或 Windows 11
 - Python（推荐 3.13）
-- Microsoft Edge 浏览器
-- Git
+- Microsoft Edge
+- Git（如果通过 `git clone` 获取项目）
 
 相关软件下载：
 
@@ -187,11 +130,7 @@ changpei-auto-sign/
 - [Git](https://git-scm.com/downloads)
 - [Microsoft Edge](https://www.microsoft.com/edge)
 
-本项目目前主要针对 Windows 环境开发和测试。
-
 ### 1. 下载项目
-
-打开 Windows PowerShell，执行：
 
 ```powershell
 git clone https://github.com/erximou-cmyk/changpei-auto-sign.git
@@ -199,8 +138,7 @@ git clone https://github.com/erximou-cmyk/changpei-auto-sign.git
 cd changpei-auto-sign
 ```
 
-也可以在 GitHub 页面点击 `Code → Download ZIP`，
-解压后进入项目目录。
+也可以在 GitHub 页面点击 `Code → Download ZIP`，解压后进入项目目录。
 
 ### 2. 创建虚拟环境并安装依赖
 
@@ -212,8 +150,11 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-本项目直接使用电脑中已安装的 Microsoft Edge，
-通常不需要额外下载 Chromium 浏览器。
+如果需要运行桌面 GUI，还需要安装 GUI 依赖：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-gui.txt
+```
 
 ### 3. 首次登录长佩文学
 
@@ -221,43 +162,24 @@ python -m venv .venv
 .\.venv\Scripts\python.exe login.py
 ```
 
-程序会自动打开 Microsoft Edge 浏览器。
+程序会打开 Microsoft Edge：
 
 1. 在网页中登录自己的长佩文学账号。
 2. 按照网页提示完成必要的登录验证。
 3. 确认可以正常进入签到页面。
 4. 返回 PowerShell，按 Enter 结束登录程序。
 
-登录状态将保存在本地 `browser_profile/` 目录中。
+源码模式下，浏览器会话使用项目配置的本地数据路径。请勿分享或上传浏览器 Profile。
 
-> [!IMPORTANT]
-> 请勿分享或上传 browser_profile 目录。
-> 该目录可能包含个人账号登录会话。
-> 浏览器版本的签到程序无需配置 .env 文件。
-
-### 4. 测试登录状态
+### 4. 测试签到状态
 
 ```powershell
 .\.venv\Scripts\python.exe browser_sign.py --check-only
 ```
 
-程序将查询当前签到状态，但不会执行签到。
+程序将查询当前签到状态，但不会执行签到。正常情况下，日志会显示连续签到、累计签到、本月签到及今日是否已经签到等信息。具体天数以账号实际记录为准。
 
-正常情况下，可以看到类似以下输出：
-
-```text
-[INFO] 长佩文学浏览器自动签到程序启动
-[INFO] 正在打开签到页面
-[INFO] 连续签到：127 天
-[INFO] 累计签到：247 天
-[INFO] 本月签到：5 天
-[INFO] 今日已经签到，无需重复签到
-[INFO] 本次任务结束
-```
-
-以上签到天数仅为示例。
-
-### 5. 执行自动签到
+### 5. 执行签到
 
 可视化浏览器模式：
 
@@ -271,31 +193,27 @@ python -m venv .venv
 .\.venv\Scripts\python.exe browser_sign.py --headless
 ```
 
-推荐在日常自动签到时使用后台模式。
+### 6. 启动桌面客户端（源码模式）
 
-### 6. 测试桌面通知
+安装 `requirements-gui.txt` 后执行：
 
 ```powershell
-.\.venv\Scripts\python.exe notifier.py
+.\.venv\Scripts\python.exe desktop_widget.py
 ```
 
-如果 Windows 正常弹出签到通知，
-说明通知模块可以独立运行。
-
-此命令仅发送测试通知，不会执行实际签到。
+---
 
 ## ⚙️ 定时任务 · Automation
 
-通过 Windows 任务计划程序，
-实现每天凌晨自动运行，无需手动打开签到程序。
+项目使用 Windows 任务计划程序实现每日自动签到。任务执行时间使用 Windows 本地时区；签到日期判断使用北京时间（UTC+8）。
 
-### 1. 一键配置定时任务
+### 已有任务的查看与管理
 
-在项目根目录打开 PowerShell。
+桌面客户端可以读取已有的 `Changpei Auto Sign` 任务状态，并在支持的范围内调整任务配置。若任务不存在，桌面端不会凭空证明自动签到已经启用。
 
-如遇权限不足，请使用管理员身份运行。
+### 源码用户手动创建任务
 
-复制并执行以下完整命令：
+如果你使用源码运行，并希望自行创建每日任务，可以在项目根目录的 PowerShell 中执行以下命令。执行前请确认已经完成浏览器登录，并确认任务名称没有与其他用途冲突。
 
 ```powershell
 $project = (Get-Location).Path
@@ -336,79 +254,50 @@ Register-ScheduledTask `
     -Force
 ```
 
-> [!NOTE]
-> 如果已经存在同名任务，上述命令会更新该任务。
-> 请使用完成浏览器登录的同一个 Windows 用户配置任务。
+> 请使用完成浏览器登录的同一个 Windows 用户创建任务。上述命令会以当前目录作为项目目录，因此不要随意移动项目文件夹；移动后需要更新任务路径。
 
-### 2. 默认任务配置
+### 默认任务配置示例
 
-| 配置项 | 默认设置 |
+| 配置项 | 示例设置 |
 | --- | --- |
 | 任务名称 | Changpei Auto Sign |
 | 执行时间 | 每日 00:01（电脑本地时间） |
 | 签到日期判断 | UTC+8 北京时间 |
 | 浏览器模式 | Headless |
-| 睡眠唤醒 | 启用 |
+| 睡眠唤醒 | 启用（受硬件和系统设置影响） |
 | 错过任务后补执行 | 启用 |
 | 失败重试次数 | 3 次 |
 | 重试间隔 | 5 分钟 |
 | 单次运行时限 | 5 分钟 |
 | 重复任务 | 忽略新实例 |
-| 日志保留期限 | 最近 30 个自然日 |
 
-> [!IMPORTANT]
-> Windows 定时任务使用电脑本地时区。
-> 如果你不在 UTC+8 时区，请调整执行时间，
-> 确保运行时北京时间已经进入新的一天。
-
-### 3. 手动测试定时任务
+### 手动测试任务
 
 ```powershell
 Start-ScheduledTask -TaskName "Changpei Auto Sign"
-```
 
-等待任务运行结束后，查看执行结果：
-
-```powershell
 Get-ScheduledTaskInfo -TaskName "Changpei Auto Sign"
 ```
 
-其中：
+- `LastTaskResult` 为 `0`：任务进程正常结束。
+- `NextRunTime`：下一次计划执行时间。
+- 如果任务仍在运行，请稍后重新查询。
 
-- LastTaskResult 为 0：任务正常结束。
-- LastTaskResult 为 1：签到程序执行失败。
-- NextRunTime：下一次计划执行时间。
+### 暂停、恢复或删除任务
 
-如果任务尚未结束，请稍后重新查询。
-
-### 4. 检查睡眠唤醒
-
-```powershell
-powercfg /waketimers
-```
-
-睡眠唤醒功能取决于电脑硬件、
-Windows 电源管理及唤醒计时器设置。
-
-电脑完全关机时，本项目无法自行启动电脑。
-当前任务使用交互式用户登录方式，
-注销 Windows 账号后也可能无法正常运行。
-
-### 5. 停止或删除定时任务
-
-暂停自动签到：
+暂停：
 
 ```powershell
 Disable-ScheduledTask -TaskName "Changpei Auto Sign"
 ```
 
-恢复自动签到：
+恢复：
 
 ```powershell
 Enable-ScheduledTask -TaskName "Changpei Auto Sign"
 ```
 
-彻底删除定时任务：
+删除：
 
 ```powershell
 Unregister-ScheduledTask `
@@ -416,158 +305,76 @@ Unregister-ScheduledTask `
     -Confirm:$false
 ```
 
-删除定时任务不会删除项目文件。
+删除计划任务不会删除项目文件或用户数据。
+
+> Windows 睡眠唤醒取决于电脑硬件、电源管理和唤醒计时器设置。电脑完全关机时无法执行；使用交互式登录方式的任务在用户注销后也可能无法运行。
 
 ## 💌 桌面通知 · Notification
 
-### 签到成功
+签到成功或失败时，程序可以发送 Windows 桌面通知。通知是否显示及是否播放声音，还受 Windows 通知设置、勿扰模式和用户登录状态影响。
 
-```text
-长佩文学签到成功
-
-连续签到：127 天
-累计签到：247 天
-本月签到：5 天
-```
-
-### 签到失败
-
-```text
-长佩文学签到失败
-
-错误类型：RuntimeError
-计划任务将按配置尝试重试，请留意日志。
-```
-
-通知功能具有独立的异常处理机制，
-即使通知模块发生异常，也不会影响核心签到结果。
-
-如果当天已经签到，程序会正常结束，
-不会重复发送签到成功通知。
-
-实际通知显示及声音受 Windows 通知设置影响。
+如果当天已经签到，程序会跳过重复签到，不会把“已经签到”误报为一次新的签到成功。
 
 ## 📝 运行日志 · Logs
 
-浏览器签到日志默认保存在：
+浏览器签到程序按日期记录日志。源码模式下，日志位于项目配置的 `logs/` 目录；打包桌面版使用当前 Windows 用户的数据目录。
 
-```text
-logs/browser-YYYY-MM-DD.log
-```
-
-查看当天日志：
-
-```powershell
-Get-Content (
-    "logs\browser-" +
-    (Get-Date).ToUniversalTime().AddHours(8).ToString("yyyy-MM-dd") +
-    ".log"
-) -Tail 50
-```
-
-签到日志示例：
-
-```text
-[INFO] 长佩文学浏览器自动签到程序启动
-[INFO] 正在打开签到页面
-[INFO] 今日尚未签到，开始执行签到
-[INFO] 页面显示已签到，正在验证服务器记录
-[INFO] 签到成功，服务器验证通过
-[INFO] 连续签到：127 天
-[INFO] 累计签到：247 天
-[INFO] 本月签到：5 天
-[INFO] 本次任务结束
-```
-
-程序默认保留最近 30 个自然日的浏览器日志，
-避免长期运行后日志文件不断积累。
+日志可能包含账号运行状态及错误信息。反馈问题前请检查并遮盖个人账号信息，不要直接公开整个用户数据目录。
 
 ## 🌱 常见问题 · FAQ
 
 ### Q1：需要每天重新登录吗？
 
-不需要。
-
-程序使用持久化浏览器会话保存登录状态。
-只要登录状态仍然有效，就可以继续自动签到。
-
-但平台登录会话可能过期，无法保证永久有效。
+不需要。程序使用持久化浏览器会话保存登录状态。只要登录状态仍然有效，就可以继续自动签到；平台会话可能过期，无法保证永久有效。
 
 ### Q2：登录失效了怎么办？
 
-重新运行登录程序：
+源码用户可以重新运行：
 
 ```powershell
 .\.venv\Scripts\python.exe login.py
 ```
 
-完成手动登录后，再测试签到状态。
-
-```powershell
-.\.venv\Scripts\python.exe browser_sign.py --check-only
-```
+完成登录后，再运行签到状态检查。桌面版请使用程序提供的登录入口（如当前发行版本提供）重新登录。
 
 ### Q3：出现滑块或其他验证码怎么办？
 
-请使用可视化浏览器模式，
-按照网站提示手动完成验证。
-
-本项目不提供验证码绕过功能。
+请使用可视化浏览器模式，按照网站提示手动完成验证。本项目不提供验证码绕过功能。
 
 ### Q4：电脑睡眠后还能签到吗？
 
-已支持 Windows 睡眠唤醒配置。
-
-但能否实际唤醒取决于电脑硬件和电源设置，
-建议自行测试。
-
-完全关机时无法运行。
+任务计划程序支持配置睡眠唤醒，但能否实际唤醒取决于电脑硬件和 Windows 电源设置。建议在自己的设备上测试。完全关机时无法运行。
 
 ### Q5：今天已经手动签到，还会重复签到吗？
 
-不会。
-
-程序会先查询当天的签到记录，
-如果已经签到，则直接结束任务。
+不会。程序会先查询当天的签到记录；如果已经签到，则直接结束任务。
 
 ### Q6：一定要安装 Docker 吗？
 
-不需要。
-
-本项目使用 Python 和 Microsoft Edge，
-无需 Docker、WSL 或额外服务器。
+不需要。本项目使用 Python、Playwright 和 Microsoft Edge，无需 Docker、WSL 或额外服务器。
 
 ### Q7：需要抓取 Cookie 或 Token 吗？
 
-新版浏览器签到程序不需要。
-
-仓库保留的 run.py 是早期 Requests 实现，
-仅作为历史版本参考，不推荐日常使用。
+浏览器签到程序不需要手动抓取 Cookie 或 Token。仓库保留的 `run.py` 是早期 Requests 实现，仅供历史参考，不推荐作为日常运行方式。
 
 ### Q8：为什么没有收到桌面通知？
 
 可能的原因包括：
 
 - 当天已经签到，没有执行新的签到操作。
-- Windows 通知功能被关闭。
-- 系统开启了勿扰模式。
+- Windows 通知功能被关闭或开启了勿扰模式。
 - Windows 用户处于非交互式登录状态。
 - 通知模块发生异常。
 
-可以运行 notifier.py 独立测试，
-并查看 logs 目录中的运行日志。
+请查看当天运行日志，排查具体原因。
 
 ### Q9：换电脑后怎么办？
 
-重新下载项目并安装依赖，
-运行 login.py 完成登录，
-然后重新配置 Windows 定时任务即可。
-
-不建议直接复制或分享旧电脑的登录会话。
+重新安装程序，在新电脑上登录自己的长佩账号，并重新配置自动签到任务。不建议直接复制或分享旧电脑的浏览器登录会话。
 
 ### Q10：GitHub 更新后如何升级？
 
-进入本地项目目录，执行：
+桌面版用户请从 Releases 下载新版本安装包，并按新版本说明升级。源码用户可以在项目目录执行：
 
 ```powershell
 git pull
@@ -575,8 +382,13 @@ git pull
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-如果新版修改了定时任务配置，
-请根据最新文档重新配置任务。
+如果更新涉及 GUI 依赖，再执行：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-gui.txt
+```
+
+升级前建议备份本地用户数据和浏览器登录会话。
 
 ## 🗺️ 开发进度 · Roadmap
 
@@ -589,83 +401,61 @@ git pull
 - [x] 重复签到保护
 - [x] 签到结果二次验证
 - [x] 连续、累计及本月签到统计
-- [x] Windows 定时任务
-- [x] 首次实际自动签到验证
-- [x] 睡眠唤醒配置
-- [x] 失败自动重试配置
+- [x] Windows 定时任务运行支持
+- [x] 睡眠唤醒及失败重试配置
 - [x] 成功与失败桌面通知模块
-- [x] 通知异常隔离
 - [x] 日志自动清理
 - [x] 本地登录会话隐私保护
-- [x] GitHub 项目公开
-- [x] 一键安装与部署脚本
-- [x] BAT 双击安装入口
-- [x] 自动环境检测与依赖安装
-- [x] 已有登录会话复用
-- [x] 自动登录状态验证
-- [x] 北京时间与本地时间转换
-- [x] 自定义每日签到时间
-- [x] 已有定时任务保护
-- [x] Windows PowerShell 5.1 中文编码兼容
+- [x] Windows 桌面便签与签到日历
+- [x] 多款桌面主题
+- [x] 任务状态查看与设置界面
+- [x] 系统托盘与开机启动选项
+- [x] Windows 独立 EXE 打包
+- [x] Inno Setup 安装包制作
 
 ### 待验证 · Testing
 
-- [ ] 全新电脑完整安装测试
-- [ ] 实际睡眠唤醒测试
-- [ ] 实际失败自动重试测试
-- [ ] 定时任务触发桌面通知测试
-- [ ] 长期登录稳定性测试
+- [ ] 全新 Windows 用户首次创建定时任务
+- [ ] 卸载后计划任务及开机启动项的清理行为
+- [ ] 不同 Windows 设备上的睡眠唤醒
+- [ ] 实际失败重试场景
+- [ ] 长期登录稳定性
 
 ### 后续计划 · Coming Soon
 
-- [ ] 紫粉色主题桌面客户端
-- [ ] 可视化签到日历
-- [ ] 连续签到数据展示
-- [ ] 图形化定时任务管理
-- [ ] 一键签到与重新登录
-- [ ] 可视化日志查看
-- [ ] 系统托盘后台运行
+- [ ] Android APK 版本
+- [ ] 更多桌面主题与个性化设置
+- [ ] 更完善的首次安装及任务初始化向导
 - [ ] 更多操作系统支持
 
 ## 🔒 隐私与安全 · Privacy
 
-本项目不需要将个人账号密码、
-Cookie 或 Token 提交至 GitHub。
+本项目不要求用户将账号密码、Cookie 或 Token 上传至 GitHub。浏览器登录状态、运行日志及应用配置保存在用户自己的电脑上。
 
-登录状态及运行日志保存在用户自己的电脑上。
+请勿公开或提交以下内容：
 
-请勿公开以下文件或目录：
+- `browser_profile/`
+- `.env`
+- `storage_state.json`
+- `session_storage.json`
+- `logs/`
+- `%LOCALAPPDATA%\ChangpeiAutoSign` 用户数据目录
 
-- browser_profile/
-- .env
-- storage_state.json
-- session_storage.json
-- logs/
-
-如果需要反馈问题，请先检查日志及截图，
-避免暴露个人账号信息或登录凭证。
+如果需要反馈问题，请先检查日志及截图，避免暴露个人账号信息或登录凭证。
 
 ## ⚠️ 免责声明 · Disclaimer
 
-本项目仅供个人学习与自动化技术研究使用，
-与长佩文学官方无关。
+本项目仅供个人学习与自动化技术研究使用，与长佩文学官方无关。
 
-请遵守平台相关规定，
-仅在获得授权的个人账号上合理使用。
-
-平台页面、登录机制及签到规则可能发生变化，
-本项目不保证长期可用，
-也不保证在所有设备上成功运行。
+请遵守平台相关规定，仅在获得授权的个人账号上合理使用。平台页面、登录机制及签到规则可能发生变化，本项目不保证长期可用，也不保证在所有设备上成功运行。
 
 ## 💗 关于作者 · Author
 
 一个喜欢看文、又总是忘记签到的普通读者。
 
-因为不想再消耗珍贵的补签卡，
-于是有了这个小小的自动签到项目。
+因为不想再消耗珍贵的补签卡，于是有了这个小小的自动签到项目。
 
-如果这个项目刚好帮到了你，
-欢迎点亮右上角的 Star ⭐
+如果这个项目刚好帮到了你，欢迎点亮右上角的 Star ⭐
 
 也欢迎通过 Issues 提出建议或反馈问题。
 
@@ -674,7 +464,6 @@ Cookie 或 Token 提交至 GitHub。
 <div align="center">
 
 <p>愿我们喜欢的故事永远有下一章。</p>
-
 <p>愿我们的连续签到永远不断更。</p>
 
 Made with ♡ by <a href="https://github.com/erximou-cmyk">erximou-cmyk</a>

@@ -7,12 +7,24 @@ from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
 from playwright.sync_api import sync_playwright
+from session_lock import session_lock
+from sign_result import emit_result, emit_error
+
+# Frozen Windows Worker may inherit a legacy console code page when its
+# stdout is redirected to QProcess. Force UTF-8 before configuring logging.
+for _stream_name in ("stdout", "stderr"):
+    _stream = getattr(sys, _stream_name, None)
+    if _stream is not None and hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
 
 # ==================== 基础配置 ====================
 
-BASE_DIR = Path(__file__).resolve().parent
-PROFILE_DIR = BASE_DIR / "browser_profile"
-LOG_DIR = BASE_DIR / "logs"
+from app_paths import PROFILE_DIR, LOG_DIR, ensure_user_data
+
+ensure_user_data()
 
 URL = "https://www.gongzicp.com/user/sign"
 BEIJING_TZ = timezone(timedelta(hours=8))
@@ -145,11 +157,12 @@ def print_sign_data(sign_data):
 
 # ==================== 签到主程序 ====================
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--check-only", action="store_true")
-    args = parser.parse_args()
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
 
     logger.info("=" * 45)
     logger.info("长佩文学浏览器自动签到程序启动")
@@ -157,7 +170,7 @@ def main():
     cleanup_logs()
 
     try:
-        with sync_playwright() as p:
+        with session_lock(), sync_playwright() as p:
             context = p.chromium.launch_persistent_context(
                 user_data_dir=str(PROFILE_DIR),
                 channel="msedge",
@@ -197,6 +210,8 @@ def main():
 
                 # 防止重复签到
                 if today_day in sign_data["list"]:
+                    if args.json:
+                        emit_result(sign_data, "already_signed")
                     logger.info(
                         "今日已经签到，无需重复签到"
                     )
@@ -204,6 +219,8 @@ def main():
 
                 # 仅查询模式
                 if args.check_only:
+                    if args.json:
+                        emit_result(sign_data, "query")
                     logger.info(
                         "今日尚未签到，仅查询模式"
                     )
@@ -274,6 +291,9 @@ def main():
                 print_sign_data(verify_data)
 
                 # 发送签到成功通知
+                if args.json:
+                    emit_result(verify_data, "signed")
+
                 safe_notify(True, verify_data)
 
                 return 0
@@ -282,6 +302,9 @@ def main():
                 context.close()
 
     except Exception as exc:
+        if args.json:
+            emit_error(exc)
+
         logger.error(
             "签到失败：%s - %s",
             type(exc).__name__,
